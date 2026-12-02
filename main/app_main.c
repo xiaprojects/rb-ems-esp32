@@ -35,6 +35,7 @@
 #include "ems_platform.h"
 #include "ems_status.h"
 #include "ems_store.h"
+#include "ems_tc.h"
 #include "esp_app_desc.h"
 #include "esp_littlefs.h"
 #include "esp_log.h"
@@ -135,6 +136,7 @@ void app_main(void) {
     load_config();
     log_summary(&s_cfg);
     ems_store_init(&s_cfg);
-    /* sensor tasks and links are started by their work packages, below this line */
+    ems_tc_start(&s_cfg);
+    /* further sensor tasks and the links are started by their work packages, below this line */
     ems_status_start(&s_cfg);
 }

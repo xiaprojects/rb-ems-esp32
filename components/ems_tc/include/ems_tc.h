@@ -29,5 +29,19 @@
 */
 #ifndef EMS_TC_H
 #define EMS_TC_H
-/* Filled in by its work package. */
+
+#include "ems_config.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* Starts one task per SPI bus that has at least one enabled thermocouple (`tc_a` = spi2,
+ * `tc_b` = spi3). Each bus is owned by exactly one task. Call after ems_store_init. */
+void ems_tc_start(const ems_config_t *cfg);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif
