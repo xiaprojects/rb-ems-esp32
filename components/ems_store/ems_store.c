@@ -64,6 +64,13 @@ void ems_store_publish_cb(void *ctx, uint8_t ch, float value, ems_status_t st) {
     ems_store_publish(ch, value, st);
 }
 
+void ems_store_touch(uint8_t ch) {
+    if (lock()) {
+        ems_store_core_touch(&s_core, ch, ems_now_ms());
+        unlock();
+    }
+}
+
 void ems_store_set_stale(uint8_t ch, uint32_t stale_ms) {
     if (lock()) {
         ems_store_core_set_stale(&s_core, ch, stale_ms);

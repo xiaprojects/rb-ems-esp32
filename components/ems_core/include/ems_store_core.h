@@ -69,6 +69,10 @@ void ems_store_core_set_stale(ems_store_core_t *s, uint8_t ch, uint32_t stale_ms
 void ems_store_core_publish(ems_store_core_t *s, uint8_t ch, float value, ems_status_t st,
                             uint32_t now_ms);
 
+/* Refreshes the timestamp of a channel without marking it dirty (discretes: staleness refresh).
+ * Ignored before the first publish. */
+void ems_store_core_touch(ems_store_core_t *s, uint8_t ch, uint32_t now_ms);
+
 /* Collects the items dirty for one consumer (ascending ch) and clears only that bit. A channel
  * never published, or not updated for stale_ms, is reported FAULT. Returns the item count. */
 size_t ems_store_core_take_dirty(ems_store_core_t *s, uint32_t consumer, uint32_t now_ms,

@@ -80,6 +80,12 @@ void ems_store_core_publish(ems_store_core_t *s, uint8_t ch, float value, ems_st
     e->dirty = EMS_CONS_USB | EMS_CONS_WIFI | EMS_CONS_BLE;
 }
 
+void ems_store_core_touch(ems_store_core_t *s, uint8_t ch, uint32_t now_ms) {
+    if (ch < EMS_MAX_CH && s->e[ch].configured && s->e[ch].published) {
+        s->e[ch].updated_ms = now_ms;
+    }
+}
+
 static void fill(const ems_store_entry_t *e, uint8_t ch, uint32_t now_ms, ems_proto_item_t *it) {
     bool stale = !e->published || (uint32_t)(now_ms - e->updated_ms) > e->stale_ms;
     it->name = e->name;

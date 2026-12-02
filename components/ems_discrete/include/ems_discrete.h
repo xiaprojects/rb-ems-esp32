@@ -29,5 +29,18 @@
 */
 #ifndef EMS_DISCRETE_H
 #define EMS_DISCRETE_H
-/* Filled in by its work package. */
+
+#include "ems_config.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* Starts the `disc` task (20 ms) when at least one discrete is enabled. */
+void ems_discrete_start(const ems_config_t *cfg);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

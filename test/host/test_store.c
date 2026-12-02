@@ -127,6 +127,21 @@ void test_disabled_channel_not_configured(void) {
     TEST_ASSERT_EQUAL(3, ems_store_core_snapshot(&s, 0, 0, it, 8));
 }
 
+// #7 REQ-DSC-002: touch refreshes staleness without a dirty bit
+void test_touch_refreshes_without_dirty(void) {
+    ems_proto_item_t it[8];
+    ems_store_core_touch(&s, 40, 0); /* before the first publish: ignored */
+    ems_store_core_publish(&s, 40, 1.0f, EMS_ST_OK, 0);
+    ems_store_core_take_dirty(&s, EMS_CONS_USB, 0, it, 8);
+    ems_store_core_touch(&s, 40, 2900);
+    TEST_ASSERT_EQUAL(0, ems_store_core_take_dirty(&s, EMS_CONS_USB, 3000, it, 8));
+    ems_store_core_snapshot(&s, 0, 5800, it, 8);
+    TEST_ASSERT_EQUAL_UINT8(40, it[3].ch);
+    TEST_ASSERT_EQUAL(EMS_ST_OK, it[3].st); /* 2.9 s since the touch */
+    ems_store_core_snapshot(&s, 0, 5901, it, 8);
+    TEST_ASSERT_EQUAL(EMS_ST_FAULT, it[3].st);
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_publish_sets_dirty_for_all_take_clears_one);
@@ -135,5 +150,6 @@ int main(void) {
     RUN_TEST(test_never_published_is_fault_and_snapshot_has_all_configured);
     RUN_TEST(test_snapshot_clears_usb_dirty);
     RUN_TEST(test_disabled_channel_not_configured);
+    RUN_TEST(test_touch_refreshes_without_dirty);
     return UNITY_END();
 }

@@ -43,6 +43,9 @@ void ems_store_init(const ems_config_t *cfg);
 /* Publishes one channel value (all consumers dirty). Thread safe, never blocks for long. */
 void ems_store_publish(uint8_t ch, float value, ems_status_t st);
 
+/* Refreshes a channel timestamp without setting dirty bits (staleness refresh). */
+void ems_store_touch(uint8_t ch);
+
 /* Items dirty for one consumer (EMS_CONS_*), ascending ch. Clears only that bit. */
 size_t ems_store_take_dirty(uint32_t consumer, ems_proto_item_t *out, size_t max);
 
