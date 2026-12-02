@@ -47,6 +47,14 @@ const char *ems_err_str(ems_err_t e) {
         return "invalid config";
     case EMS_ERR_OVERFLOW:
         return "overflow";
+    case EMS_ERR_CRC:
+        return "crc mismatch";
+    case EMS_ERR_PARSE:
+        return "parse error";
+    case EMS_ERR_VERSION:
+        return "unsupported version";
+    case EMS_ERR_UNKNOWN:
+        return "unknown kind";
     }
     return "unknown";
 }

@@ -47,10 +47,17 @@ typedef enum {
     EMS_ERR_ARG,         /* invalid parameter (gain, rate, channel, pair...) */
     EMS_ERR_CONFIG,      /* config invalid */
     EMS_ERR_OVERFLOW,    /* buffer too small */
+    EMS_ERR_CRC,         /* line CRC mismatch or missing */
+    EMS_ERR_PARSE,       /* malformed JSON / missing fields */
+    EMS_ERR_VERSION,     /* protocol version other than 1 */
+    EMS_ERR_UNKNOWN,     /* unknown message kind */
 } ems_err_t;
 
 typedef enum { EMS_ST_OK = 0, EMS_ST_FAULT = 1, EMS_ST_NOT_CONFIGURED = 2 } ems_status_t;
 typedef enum { EMS_VT_FLOAT = 0, EMS_VT_INT = 1 } ems_value_type_t;
+
+/* The three links to RB-01, in priority order. */
+typedef enum { EMS_LINK_USB = 0, EMS_LINK_WIFI = 1, EMS_LINK_BLE = 2 } ems_link_t;
 
 /* Consumers of the store dirty bits. */
 #define EMS_CONS_USB (1u << 0)

@@ -90,6 +90,7 @@ typedef enum {
     EMS_ERR_ARG,          // invalid parameter (gain, rate, channel, pair...)
     EMS_ERR_CONFIG,       // config invalid
     EMS_ERR_OVERFLOW,     // buffer too small
+    EMS_ERR_CRC, EMS_ERR_PARSE, EMS_ERR_VERSION, EMS_ERR_UNKNOWN,  // protocol line errors (WP02)
 } ems_err_t;
 
 typedef enum { EMS_ST_OK = 0, EMS_ST_FAULT = 1, EMS_ST_NOT_CONFIGURED = 2 } ems_status_t;
@@ -173,10 +174,13 @@ Full semantics are in WP07.
 ```c
 uint16_t ems_crc16_ccitt_false(const uint8_t *p, size_t n);   // "123456789" -> 0x29B1
 
-typedef struct { const char *name; float value; ems_value_type_t vt; ems_status_t st; uint8_t ch; } ems_proto_item_t;
-/* Builds one data line "<json>*XXXX\n". Returns bytes written, or <0 on overflow. */
-int ems_proto_data_line(char *buf, size_t n, uint16_t seq, uint32_t t_ms,
+typedef struct { const char *name; float value; ems_value_type_t vt; ems_status_t st; uint8_t ch; uint8_t seq; } ems_proto_item_t;
+/* Builds one data line "<json>*XXXX\n" of kind 'd' (partial) or 's' (snapshot). Returns bytes
+ * written, or <0 on overflow. Items are sorted by ch inside. */
+int ems_proto_data_line(char *buf, size_t n, char kind, uint16_t seq, uint32_t t_ms,
                         const ems_proto_item_t *items, size_t count);
+/* Leading items that fit in one line of max_line bytes (the USB split, REQ-USB-021). */
+size_t ems_proto_data_fit(const ems_proto_item_t *items, size_t count, size_t max_line);
 int ems_proto_hb_line(char *buf, size_t n, const ems_hb_info_t *hb);
 /* Parses one received line (without '\n'): checks the CRC, v==1, k=="hb". */
 ems_err_t ems_proto_parse_host_line(const char *line, size_t len, ems_host_msg_t *out);

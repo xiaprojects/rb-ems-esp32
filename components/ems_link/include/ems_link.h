@@ -29,5 +29,28 @@
 */
 #ifndef EMS_LINK_H
 #define EMS_LINK_H
-/* Filled in by its work package. */
+
+#include "ems_config.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* Starts the link manager and the enabled links (REQ-GEN-012: disabled links create no task). */
+void ems_link_start(const ems_config_t *cfg);
+
+/* ---- link manager: health registry (REQ-LNK-001) ---- */
+
+void link_manager_init(const ems_config_t *cfg);
+void link_manager_set_health(ems_link_t link, bool healthy);
+bool link_manager_healthy(ems_link_t link);
+bool link_manager_any_healthy(void);
+
+/* True when `link` should transmit now (failover policy). USB is always allowed. */
+bool link_manager_should_send(ems_link_t link);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif
