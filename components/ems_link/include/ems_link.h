@@ -46,6 +46,12 @@ void link_manager_set_health(ems_link_t link, bool healthy);
 bool link_manager_healthy(ems_link_t link);
 bool link_manager_any_healthy(void);
 
+/* Health as reported in the USB heartbeat (WiFi: last POST 200 within 3 s; BLE: subscribed).
+ * The policy health above is the association state for WiFi, so WiFi can be chosen before its
+ * first successful POST. */
+void link_manager_set_reported(ems_link_t link, bool healthy);
+bool link_manager_reported(ems_link_t link);
+
 /* True when `link` should transmit now (failover policy). USB is always allowed. */
 bool link_manager_should_send(ems_link_t link);
 

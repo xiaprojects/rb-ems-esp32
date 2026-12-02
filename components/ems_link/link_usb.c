@@ -31,6 +31,7 @@
 
 #include "driver/usb_serial_jtag.h"
 #include "ems_link.h"
+#include "link_internal.h"
 #include "ems_platform.h"
 #include "ems_store.h"
 #include "ems_usb_sched.h"
@@ -101,8 +102,8 @@ static void link_usb_task(void *arg) {
         ems_hb_info_t hb = {.node = (uint8_t)s_cfg->node_id,
                             .fw = EMS_FW_VERSION "+" EMS_FW_BUILD,
                             .up_s = now / 1000,
-                            .wifi = link_manager_healthy(EMS_LINK_WIFI),
-                            .ble = link_manager_healthy(EMS_LINK_BLE),
+                            .wifi = link_manager_reported(EMS_LINK_WIFI),
+                            .ble = link_manager_reported(EMS_LINK_BLE),
                             .cfg_err = ems_platform_cfg_err()};
         uint32_t drops = s_sched.tx_drop;
         ems_usb_sched_tick(&s_sched, now, s_items, n, &hb);
@@ -113,9 +114,8 @@ static void link_usb_task(void *arg) {
     }
 }
 
-void ems_link_start(const ems_config_t *cfg) {
+void link_usb_start(const ems_config_t *cfg) {
     s_cfg = cfg;
-    link_manager_init(cfg);
     if (cfg->usb.enabled) {
         usb_serial_jtag_driver_config_t uc = {.tx_buffer_size = 4096, .rx_buffer_size = 512};
         esp_err_t e = usb_serial_jtag_driver_install(&uc);

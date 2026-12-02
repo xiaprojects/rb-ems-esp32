@@ -28,11 +28,15 @@
    model Dual licensing for commercial agreement is available Please join Discord community
 */
 #include "ems_link.h"
+#include "ems_linkpolicy.h"
+#include "link_internal.h"
 
 static volatile bool s_healthy[3];
+static volatile bool s_reported[3];
+static ems_link_mode_t s_mode;
 
 void link_manager_init(const ems_config_t *cfg) {
-    (void)cfg;
+    s_mode = cfg->link_mode;
 }
 
 void link_manager_set_health(ems_link_t link, bool healthy) {
@@ -49,7 +53,23 @@ bool link_manager_any_healthy(void) {
     return s_healthy[0] || s_healthy[1] || s_healthy[2];
 }
 
+void link_manager_set_reported(ems_link_t link, bool healthy) {
+    if ((int)link >= 0 && (int)link < 3) {
+        s_reported[link] = healthy;
+    }
+}
+
+bool link_manager_reported(ems_link_t link) {
+    return (int)link >= 0 && (int)link < 3 && s_reported[link];
+}
+
 bool link_manager_should_send(ems_link_t link) {
-    (void)link;
-    return true; /* only USB exists in this work package */
+    bool h[3] = {s_healthy[0], s_healthy[1], s_healthy[2]};
+    return ems_link_should_send(s_mode, link, h);
+}
+
+void ems_link_start(const ems_config_t *cfg) {
+    link_manager_init(cfg);
+    link_usb_start(cfg);
+    link_wifi_start(cfg);
 }

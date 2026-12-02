@@ -236,3 +236,45 @@ ems_err_t ems_proto_parse_host_line(const char *line, size_t len, ems_host_msg_t
     cJSON_Delete(root);
     return e;
 }
+
+int ems_proto_http_payload(char *buf, size_t n, const ems_proto_item_t *items, size_t count) {
+    uint8_t idx[EMS_MAX_CH];
+    if (count > EMS_MAX_CH) {
+        return -1;
+    }
+    for (size_t i = 0; i < count; i++) {
+        size_t j = i;
+        while (j > 0 && items[idx[j - 1]].ch > items[i].ch) {
+            idx[j] = idx[j - 1];
+            j--;
+        }
+        idx[j] = (uint8_t)i;
+    }
+    wr_t w = {.b = buf, .n = n};
+    wr(&w, "{");
+    bool first = true;
+    for (size_t i = 0; i < count; i++) {
+        const ems_proto_item_t *it = &items[idx[i]];
+        if (is_d(it)) {
+            wr(&w, "%s\"%s\":", first ? "" : ",", it->name);
+            wr_value(&w, it);
+            first = false;
+        }
+    }
+    wr(&w, "}");
+    return w.over ? -1 : (int)w.len;
+}
+
+int ems_proto_alert_raise(char *buf, size_t n, const char *title) {
+    wr_t w = {.b = buf, .n = n};
+    wr(&w, "{\"Type\":13,\"Title\":\"");
+    wr_escaped(&w, title);
+    wr(&w, "\",\"Active\":true}");
+    return w.over ? -1 : (int)w.len;
+}
+
+int ems_proto_alert_end(char *buf, size_t n, int id) {
+    wr_t w = {.b = buf, .n = n};
+    wr(&w, "{\"Id\":%d,\"Active\":false}", id);
+    return w.over ? -1 : (int)w.len;
+}

@@ -70,6 +70,15 @@ int ems_proto_hb_line(char *buf, size_t n, const ems_hb_info_t *hb);
  * and k == "hb". Errors: EMS_ERR_CRC, EMS_ERR_PARSE, EMS_ERR_VERSION, EMS_ERR_UNKNOWN. */
 ems_err_t ems_proto_parse_host_line(const char *line, size_t len, ems_host_msg_t *out);
 
+/* HTTP /setEMS body: {"name":value,...}, ascending ch, OK items only, floats %.3f, ints %d.
+ * Returns bytes written (without NUL), or -1 on overflow. */
+int ems_proto_http_payload(char *buf, size_t n, const ems_proto_item_t *items, size_t count);
+
+/* /alert bodies: {"Type":13,"Title":"<title>","Active":true} and {"Id":n,"Active":false}. The title
+ * is JSON-escaped. Return bytes written or -1. */
+int ems_proto_alert_raise(char *buf, size_t n, const char *title);
+int ems_proto_alert_end(char *buf, size_t n, int id);
+
 #ifdef __cplusplus
 }
 #endif
