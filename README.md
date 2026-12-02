@@ -11,9 +11,10 @@ make ci       # fmt-check check-core test-asan build
 
 ## Board variants
 
-The DevKitC-1 **v1.1** has its RGB LED on GPIO 38. Move CS-B2 (`cht4`) to GPIO 48 in
-`config/ems.json` (`"gpio": 48`) and keep the status LED off GPIO 48 (the status task is
-config-free, so use a DevKitC v1.0 or move the LED when you need both).
+The DevKitC-1 **v1.1** has its RGB LED on GPIO 38. That is CS-B2 (`cht4`) on bank B. Move it to
+GPIO 48 in `config/ems.json` (`"gpio": 48` on the `cht4` entry): no firmware change is needed.
+GPIO 48 is also the status LED pin, so with this config the status task skips the LED and logs
+a warning.
 
 ## License
 
