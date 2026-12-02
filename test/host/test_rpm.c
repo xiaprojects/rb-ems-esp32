@@ -106,9 +106,9 @@ void test_failed_send_not_marked(void) {
 // #5 REQ-RPM-005
 void test_sanity_limit(void) {
     ems_rpm_t r = {.ppr = 4, .window_ms = 250, .alpha = 0.2};
-    uint32_t max = ems_rpm_max_pulses(&r); /* 20000 RPM = 333.3 pulses per 250 ms at ppr 4 */
-    TEST_ASSERT_EQUAL_UINT32(333, max);
-    uint32_t p25000 = 417; /* 25000 RPM */
+    uint32_t max = ems_rpm_max_pulses(&r); /* 8000 RPM = 133.3 pulses per 250 ms at ppr 4 */
+    TEST_ASSERT_EQUAL_UINT32(133, max);
+    uint32_t p25000 = 167; /* 10000 RPM */
     TEST_ASSERT_TRUE(p25000 > max);
     uint32_t p2400 = 40; /* 2400 RPM */
     TEST_ASSERT_FALSE(p2400 > max);

@@ -66,7 +66,7 @@ that updates at 4 Hz.
 - **REQ-RPM-004** Task loop: `vTaskDelayUntil(window)`. Read `pcnt_unit_get_count(&now)`.
   `pulses = (uint32_t)now − (uint32_t)prev`. Then `prev = now`, compute, publish, and feed
   the TWDT.
-- **REQ-RPM-005** Sanity: if `pulses` exceeds the value for 20 000 RPM in one window, publish
+- **REQ-RPM-005** Sanity: if `pulses` exceeds the value for 8000 RPM in one window, publish
   FAULT for that window and log (rate-limited). This catches noise or a wrong ppr without
   changing the math for valid input. **This is a new safety check: confirm it on the issue.**
 
@@ -80,7 +80,7 @@ that updates at 4 Hz.
 | send rule sequence (mindelta 5, maxgap 3000, all at t = 0..6 ms) → 1000, 1005, 2000, 0 | AC6 |
 | maxgap: 2400 at t0 sent, 2401 at t0+10 skipped, 2402 at t0+maxgap sent | AC6 |
 | failed send: should_send(1500) true, not marked; should_send(1500) again → true | AC6 |
-| sanity limit: pulses for 25 000 RPM → reported as invalid | REQ-RPM-005 |
+| sanity limit: pulses for 10 000 RPM → reported as invalid | REQ-RPM-005 |
 
 ## Hardware check [HW]
 

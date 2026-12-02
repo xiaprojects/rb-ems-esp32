@@ -37,7 +37,7 @@ extern "C" {
 #endif
 
 /* Above this the pulse count of one window is treated as noise or a wrong ppr (REQ-RPM-005). */
-#define EMS_RPM_SANITY_MAX 20000
+#define EMS_RPM_SANITY_MAX 8000
 
 typedef struct {
     int ppr;
