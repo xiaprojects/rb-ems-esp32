@@ -137,6 +137,7 @@ void app_main(void) {
     const esp_app_desc_t *d = esp_app_get_description();
     ESP_LOGI(TAG, "rb-ems-esp32 %s+%s, IDF %s, reset reason %d", EMS_FW_VERSION, EMS_FW_BUILD,
              d->idf_ver, (int)esp_reset_reason());
+    ems_sys_init();
     load_config();
     log_summary(&s_cfg);
     ems_store_init(&s_cfg);
@@ -147,4 +148,5 @@ void app_main(void) {
     /* further sensor tasks and the links are started by their work packages, below this line */
     ems_link_start(&s_cfg);
     ems_status_start(&s_cfg);
+    ems_sys_start_validation();
 }

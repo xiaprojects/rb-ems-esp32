@@ -30,6 +30,7 @@
 #include "ems_platform.h"
 
 #include "esp_log.h"
+#include "esp_system.h"
 #include "esp_task_wdt.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -41,6 +42,8 @@ static volatile uint32_t s_expected;
 static volatile uint32_t s_fed;
 static volatile bool s_cfg_err;
 static int s_count;
+static TaskHandle_t s_task[32];
+static const char *s_task_name[32];
 
 uint32_t ems_now_ms(void) {
     return (uint32_t)(esp_timer_get_time() / 1000);
@@ -69,6 +72,8 @@ int ems_wdt_register(const char *name) {
     if (id >= 32) {
         return -1;
     }
+    s_task[id] = xTaskGetCurrentTaskHandle();
+    s_task_name[id] = name;
     esp_err_t e = esp_task_wdt_add(NULL);
     if (e != ESP_OK) {
         ESP_LOGE(TAG, "%s: wdt add failed (%d)", name, (int)e);
@@ -107,4 +112,27 @@ bool ems_log_ratelimit(uint32_t *last_ms, uint32_t interval_ms) {
         return true;
     }
     return false;
+}
+
+void ems_wdt_clear_fed(void) {
+    __atomic_store_n(&s_fed, 0, __ATOMIC_SEQ_CST);
+}
+
+/* AC5: stack high-water marks (bytes in ESP-IDF) and heap, once a minute from the status task */
+void ems_diag_log(void) {
+    int n = s_count < 32 ? s_count : 32;
+    for (int i = 0; i < n; i++) {
+        if (s_task[i] == NULL) {
+            continue;
+        }
+        UBaseType_t hwm = uxTaskGetStackHighWaterMark(s_task[i]);
+        if (hwm < 512) {
+            ESP_LOGW(TAG, "%s: stack high-water mark %u bytes (< 512)", s_task_name[i],
+                     (unsigned)hwm);
+        } else {
+            ESP_LOGI(TAG, "%s: stack high-water mark %u bytes", s_task_name[i], (unsigned)hwm);
+        }
+    }
+    ESP_LOGI(TAG, "heap free %lu, minimum free %lu", (unsigned long)esp_get_free_heap_size(),
+             (unsigned long)esp_get_minimum_free_heap_size());
 }

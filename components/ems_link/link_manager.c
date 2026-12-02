@@ -79,6 +79,8 @@ void link_manager_fill_hb(ems_hb_info_t *hb, uint32_t now_ms) {
     hb->ble = s_reported[EMS_LINK_BLE];
     hb->cfg_err = ems_platform_cfg_err();
     hb->drop = 0;
+    hb->rst = ems_sys_reset_reason_str();
+    hb->wdt = ems_sys_wdt_resets();
 }
 
 void ems_link_start(const ems_config_t *cfg) {

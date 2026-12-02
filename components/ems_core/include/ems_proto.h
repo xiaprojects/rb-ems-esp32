@@ -44,7 +44,9 @@ typedef struct {
     const char *fw; /* "<version>+<build>" */
     uint32_t up_s;
     bool wifi, ble, cfg_err;
-    uint32_t drop; /* host lines rejected since boot */
+    uint32_t drop;   /* host lines rejected since boot */
+    const char *rst; /* last reset reason, e.g. "poweron" */
+    uint32_t wdt;    /* WDT / brown-out resets since this image was marked valid */
 } ems_hb_info_t;
 
 typedef enum { EMS_HOST_HB = 1 } ems_host_kind_t;

@@ -116,10 +116,13 @@ same 1 Hz cadence as the rb-ems-go daemons.
 ### Node → RB-01: heartbeat (`"k":"hb"`), 1 Hz
 
 ```
-{"k":"hb","v":1,"node":4,"fw":"0.1.0+abc1234","up":12,"wifi":false,"ble":false,"cfgErr":false,"drop":0}*DCFA
+{"k":"hb","v":1,"node":4,"fw":"0.1.0+abc1234","up":12,"wifi":false,"ble":false,"cfgErr":false,"drop":0,"rst":"poweron","wdt":0}*419E
 ```
 
-`drop` is the number of host lines rejected by the node (bad CRC or JSON).
+`drop` is the number of host lines rejected by the node (bad CRC or JSON). `rst` is the last
+reset reason (`poweron`, `ext`, `sw`, `panic`, `int_wdt`, `task_wdt`, `wdt`, `brownout`, ...) and
+`wdt` the number of watchdog / brown-out resets since the running image was marked valid (WP09).
+`rst` and `wdt` are compatible additions: a bridge ignores unknown fields.
 
 ### RB-01 → node: heartbeat, 1 Hz
 

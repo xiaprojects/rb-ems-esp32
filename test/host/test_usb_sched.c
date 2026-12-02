@@ -69,7 +69,7 @@ static size_t fake_write(void *ctx, const uint8_t *buf, size_t len) {
 
 static fw_t F;
 static ems_usb_sched_t S;
-static const ems_hb_info_t HB = {.node = 4, .fw = "0.1.0+abc1234", .up_s = 1};
+static const ems_hb_info_t HB = {.node = 4, .fw = "0.1.0+abc1234", .up_s = 1, .rst = "poweron"};
 
 static void init(void) {
     memset(&F, 0, sizeof F);
@@ -227,7 +227,7 @@ void test_heartbeat_drop_count(void) {
     ems_usb_sched_rx(&S, (const uint8_t *)"junk\n", 5, 0);
     S.tick = 3;
     ems_usb_sched_tick(&S, 1000, NULL, 0, &HB);
-    TEST_ASSERT_NOT_NULL(strstr(F.w[F.n - 1], "\"drop\":1}"));
+    TEST_ASSERT_NOT_NULL(strstr(F.w[F.n - 1], "\"drop\":1,"));
 }
 
 // #3 AC6 AC7

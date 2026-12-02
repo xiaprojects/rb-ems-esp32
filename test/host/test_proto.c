@@ -70,12 +70,14 @@ void test_golden_data_lines(void) {
 
 // #3 AC2  REQ-USB-005
 void test_golden_heartbeat(void) {
-    ems_hb_info_t hb = {.node = 4, .fw = "0.1.0+abc1234", .up_s = 12, .drop = 0};
+    ems_hb_info_t hb = {
+        .node = 4, .fw = "0.1.0+abc1234", .up_s = 12, .drop = 0, .rst = "poweron", .wdt = 0};
     char b[256];
     int n = ems_proto_hb_line(b, sizeof b, &hb);
     TEST_ASSERT_GREATER_THAN(0, n);
     TEST_ASSERT_EQUAL_STRING("{\"k\":\"hb\",\"v\":1,\"node\":4,\"fw\":\"0.1.0+abc1234\",\"up\":12,"
-                             "\"wifi\":false,\"ble\":false,\"cfgErr\":false,\"drop\":0}*DCFA\n",
+                             "\"wifi\":false,\"ble\":false,\"cfgErr\":false,\"drop\":0,"
+                             "\"rst\":\"poweron\",\"wdt\":0}*419E\n",
                              b);
 }
 

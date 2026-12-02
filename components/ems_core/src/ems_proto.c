@@ -169,9 +169,11 @@ int ems_proto_hb_line(char *buf, size_t n, const ems_hb_info_t *hb) {
     wr_t w = {.b = buf, .n = n};
     wr(&w, "{\"k\":\"hb\",\"v\":1,\"node\":%u,\"fw\":\"", (unsigned)hb->node);
     wr_escaped(&w, hb->fw != NULL ? hb->fw : "");
-    wr(&w, "\",\"up\":%lu,\"wifi\":%s,\"ble\":%s,\"cfgErr\":%s,\"drop\":%lu}",
+    wr(&w, "\",\"up\":%lu,\"wifi\":%s,\"ble\":%s,\"cfgErr\":%s,\"drop\":%lu,\"rst\":\"",
        (unsigned long)hb->up_s, hb->wifi ? "true" : "false", hb->ble ? "true" : "false",
        hb->cfg_err ? "true" : "false", (unsigned long)hb->drop);
+    wr_escaped(&w, hb->rst != NULL ? hb->rst : "unknown");
+    wr(&w, "\",\"wdt\":%lu}", (unsigned long)hb->wdt);
     return finish_line(&w);
 }
 
