@@ -31,6 +31,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ems_adc.h"
 #include "ems_config.h"
 #include "ems_link.h"
 #include "ems_platform.h"
@@ -138,6 +139,7 @@ void app_main(void) {
     log_summary(&s_cfg);
     ems_store_init(&s_cfg);
     ems_tc_start(&s_cfg);
+    ems_adc_start(&s_cfg);
     /* further sensor tasks and the links are started by their work packages, below this line */
     ems_link_start(&s_cfg);
     ems_status_start(&s_cfg);

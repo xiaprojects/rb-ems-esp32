@@ -29,5 +29,19 @@
 */
 #ifndef EMS_ADC_H
 #define EMS_ADC_H
-/* Filled in by its work package. */
+
+#include "ems_config.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* Starts the `adc` task when at least one ADC channel is enabled. Sets the channels' staleness
+ * limit to 3 x the real cycle length. Call after ems_store_init. */
+void ems_adc_start(const ems_config_t *cfg);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

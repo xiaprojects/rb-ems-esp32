@@ -39,6 +39,16 @@ extern "C" {
 /* Linear scaling of rb-ems-go: raw * r0 + r0Offset. */
 double ems_scale(double raw, double r0, double r0_offset);
 
+/* ADC average_level filter state (rb-ems-go adc.go): one per channel, kept across cycles. */
+typedef struct {
+    bool init;
+    float state;
+} ems_avg_t;
+
+/* level <= 0: passthrough. Otherwise, when a state exists, v = (state * level + v) / (level + 1);
+ * the state becomes v. Call only after a successful read. */
+float ems_avg_apply(ems_avg_t *f, int level, float v);
+
 #ifdef __cplusplus
 }
 #endif

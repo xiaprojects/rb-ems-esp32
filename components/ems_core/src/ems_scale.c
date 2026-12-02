@@ -32,3 +32,15 @@
 double ems_scale(double raw, double r0, double r0_offset) {
     return raw * r0 + r0_offset;
 }
+
+float ems_avg_apply(ems_avg_t *f, int level, float v) {
+    if (level <= 0) {
+        return v;
+    }
+    if (f->init) {
+        v = (f->state * (float)level + v) / (float)(level + 1);
+    }
+    f->state = v;
+    f->init = true;
+    return v;
+}
