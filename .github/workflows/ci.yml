@@ -1,0 +1,23 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang-format
+      - run: make fmt-check check-core test-asan
+  firmware:
+    runs-on: ubuntu-latest
+    container: espressif/idf:release-v5.4
+    steps:
+      - uses: actions/checkout@v4
+      - run: make build IDF_ENV=
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: |
+            build/rb-ems-esp32.bin
+            build/bootloader/bootloader.bin
+            build/partition_table/partition-table.bin
+            build/storage.bin

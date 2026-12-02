@@ -1,0 +1,41 @@
+{
+  "url": "http://192.168.10.1/setEMS",
+  "alertAfterFailures": 5,
+  "linkMode": "failover",
+  "nodeId": 4,
+  "usb":  { "enabled": true, "hbTimeout_ms": 2000 },
+  "wifi": { "enabled": false, "ssid": "", "psk": "" },
+  "ble":  { "enabled": false },
+  "spi": [
+    { "dev": "spi2", "sclk": 12, "mosi": 11, "miso": 13, "busSpeed": 2000000 },
+    { "dev": "spi3", "sclk": 42, "mosi": 41, "miso": 40, "busSpeed": 2000000 }
+  ],
+  "i2c": [ { "dev": "i2c0", "sda": 8, "scl": 9, "speed": 400000 } ],
+  "thermocouples": [
+    { "ch": 0,  "name": "egt1", "title": "EGT 1", "dev": "spi2", "gpio": 10, "kind": "MAX31856K", "spiMode": 1, "r0": 1.0, "r0Offset": 0 },
+    { "ch": 1,  "name": "egt2", "title": "EGT 2", "dev": "spi2", "gpio": 14, "kind": "MAX31856K", "spiMode": 1, "r0": 1.0, "r0Offset": 0 },
+    { "ch": 2,  "name": "egt3", "title": "EGT 3", "dev": "spi2", "gpio": 4,  "kind": "MAX31856K", "spiMode": 1, "r0": 1.0, "r0Offset": 0 },
+    { "ch": 3,  "name": "egt4", "title": "EGT 4", "dev": "spi2", "gpio": 5,  "kind": "MAX31856K", "spiMode": 1, "r0": 1.0, "r0Offset": 0 },
+    { "ch": 4,  "name": "cht2", "title": "CHT 2", "dev": "spi2", "gpio": 6,  "kind": "MAX31856K", "spiMode": 1, "r0": 1.0, "r0Offset": 0 },
+    { "ch": 5,  "name": "cht3", "title": "CHT 3", "dev": "spi2", "gpio": 7,  "kind": "MAX31856K", "spiMode": 1, "r0": 1.0, "r0Offset": 0 },
+    { "ch": 6,  "name": "cht1", "title": "CHT 1", "dev": "spi3", "gpio": 39, "kind": "MAX31856K", "spiMode": 1, "r0": 1.0, "r0Offset": 0 },
+    { "ch": 7,  "name": "cht4", "title": "CHT 4", "dev": "spi3", "gpio": 38, "kind": "MAX31856K", "spiMode": 1, "r0": 1.0, "r0Offset": 0 },
+    { "ch": 8,  "name": "outsidetemperature", "title": "OAT", "dev": "spi3", "gpio": 1, "kind": "MAX31856K", "spiMode": 1, "r0": 1.0, "r0Offset": 0 },
+    { "ch": 9,  "name": "tcspare1", "dev": "spi3", "gpio": 2,  "kind": "MAX31856K", "spiMode": 1, "r0": 1.0, "enabled": false },
+    { "ch": 10, "name": "tcspare2", "dev": "spi3", "gpio": 47, "kind": "MAX31856K", "spiMode": 1, "r0": 1.0, "enabled": false },
+    { "ch": 11, "name": "tcspare3", "dev": "spi3", "gpio": 21, "kind": "MAX31856K", "spiMode": 1, "r0": 1.0, "enabled": false }
+  ],
+  "adc": [
+    { "ch": 18, "name": "batteryvoltage", "title": "Battery voltage", "kind": "ADS1115", "dev": "i2c0", "addr": "0x48",
+      "channel": 2, "gain_mv": 4096, "dr_sps": 8, "r0": 11.0, "r0Offset": 0, "value_type": "float", "average_level": 0 },
+    { "ch": 19, "name": "sensor5v", "title": "Sensor 5V", "kind": "ADS1115", "dev": "i2c0", "addr": "0x48",
+      "channel": 3, "gain_mv": 4096, "dr_sps": 8, "r0": 2.0, "r0Offset": 0, "value_type": "float", "average_level": 0 }
+  ],
+  "rpm": { "ch": 32, "name": "enginerpm", "title": "RPM", "kind": "pcnt", "gpio": 15, "edge": "falling", "ppr": 4,
+           "window_ms": 250, "alpha": 0.2, "mindelta": 5, "maxgap_ms": 3000, "glitch_ns": 1000 },
+  "discretes": [
+    { "ch": 40, "name": "gearnose",  "title": "Nose gear",  "kind": "GPIO", "gpio": 16, "activeLow": true },
+    { "ch": 41, "name": "gearleft",  "title": "Left gear",  "kind": "GPIO", "gpio": 17, "activeLow": true },
+    { "ch": 42, "name": "gearright", "title": "Right gear", "kind": "GPIO", "gpio": 18, "activeLow": true }
+  ]
+}

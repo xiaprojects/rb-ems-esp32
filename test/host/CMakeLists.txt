@@ -1,0 +1,36 @@
+cmake_minimum_required(VERSION 3.16)
+project(ems_host_tests C)
+set(CMAKE_C_STANDARD 17)
+enable_testing()
+
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+include(FetchContent)
+FetchContent_Declare(unity GIT_REPOSITORY https://github.com/ThrowTheSwitch/Unity.git GIT_TAG v2.6.0)
+FetchContent_Declare(cjson GIT_REPOSITORY https://github.com/DaveGamble/cJSON.git GIT_TAG v1.7.18
+                     SOURCE_SUBDIR no-cmake-here)
+FetchContent_MakeAvailable(unity cjson)
+target_compile_definitions(unity PUBLIC UNITY_INCLUDE_DOUBLE)
+add_library(cjson STATIC ${cjson_SOURCE_DIR}/cJSON.c)
+target_include_directories(cjson PUBLIC ${cjson_SOURCE_DIR})
+
+set(WARN -Wall -Wextra -Werror -Wshadow -Wconversion)
+if(EMS_SANITIZE)
+    set(SAN -fsanitize=address,undefined -fno-omit-frame-pointer)
+endif()
+
+add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/../../components/ems_core ems_core)
+target_compile_options(ems_core PRIVATE ${WARN} ${SAN})
+target_link_options(ems_core PUBLIC ${SAN})
+target_compile_definitions(ems_core PUBLIC EMS_FW_VERSION="0.1.0" EMS_FW_BUILD="abc1234")
+
+file(GLOB TESTS ${CMAKE_CURRENT_LIST_DIR}/test_*.c)
+foreach(src ${TESTS})
+    get_filename_component(name ${src} NAME_WE)
+    add_executable(${name} ${src})
+    target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/fakes)
+    target_compile_options(${name} PRIVATE ${WARN} ${SAN})
+    target_compile_definitions(${name} PRIVATE
+        EMS_SHIPPED_CONFIG="${CMAKE_CURRENT_LIST_DIR}/../../config/ems.json")
+    target_link_libraries(${name} PRIVATE ems_core unity ${SAN})
+    add_test(NAME ${name} COMMAND ${name})
+endforeach()
