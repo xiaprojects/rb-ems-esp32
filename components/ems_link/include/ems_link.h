@@ -31,6 +31,7 @@
 #define EMS_LINK_H
 
 #include "ems_config.h"
+#include "ems_proto.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -45,6 +46,10 @@ void link_manager_init(const ems_config_t *cfg);
 void link_manager_set_health(ems_link_t link, bool healthy);
 bool link_manager_healthy(ems_link_t link);
 bool link_manager_any_healthy(void);
+
+/* Fills the node heartbeat (node id, fw, uptime, reported wifi/ble health, cfgErr). drop is left to
+ * the USB scheduler (0 here). */
+void link_manager_fill_hb(ems_hb_info_t *hb, uint32_t now_ms);
 
 /* Health as reported in the USB heartbeat (WiFi: last POST 200 within 3 s; BLE: subscribed).
  * The policy health above is the association state for WiFi, so WiFi can be chosen before its

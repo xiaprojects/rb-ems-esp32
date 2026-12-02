@@ -278,3 +278,44 @@ int ems_proto_alert_end(char *buf, size_t n, int id) {
     wr(&w, "{\"Id\":%d,\"Active\":false}", id);
     return w.over ? -1 : (int)w.len;
 }
+
+void ems_proto_ble_frame(uint8_t out[9], uint8_t ch, uint8_t node, ems_status_t st, uint8_t seq,
+                         float v) {
+    uint32_t bits;
+    if (st != EMS_ST_OK || !isfinite(v)) {
+        st = (st == EMS_ST_OK) ? EMS_ST_FAULT : st;
+        bits = 0x7FC00000u;
+    } else {
+        memcpy(&bits, &v, sizeof bits);
+    }
+    out[0] = ch;
+    out[1] = node;
+    out[2] = (uint8_t)st;
+    out[3] = seq;
+    out[4] = 1;
+    out[5] = (uint8_t)(bits >> 24);
+    out[6] = (uint8_t)(bits >> 16);
+    out[7] = (uint8_t)(bits >> 8);
+    out[8] = (uint8_t)bits;
+}
+
+size_t ems_proto_ble_pack(const ems_proto_item_t *items, size_t count, uint8_t node, uint16_t mtu,
+                          uint8_t *out, size_t out_n, size_t *consumed) {
+    size_t per = mtu > 3 ? (size_t)(mtu - 3) / EMS_BLE_FRAME_LEN : 0;
+    size_t fit = out_n / EMS_BLE_FRAME_LEN;
+    size_t n = count;
+    if (n > per) {
+        n = per;
+    }
+    if (n > fit) {
+        n = fit;
+    }
+    for (size_t i = 0; i < n; i++) {
+        ems_proto_ble_frame(out + i * EMS_BLE_FRAME_LEN, items[i].ch, node, items[i].st,
+                            items[i].seq, items[i].value);
+    }
+    if (consumed != NULL) {
+        *consumed = n;
+    }
+    return n * EMS_BLE_FRAME_LEN;
+}

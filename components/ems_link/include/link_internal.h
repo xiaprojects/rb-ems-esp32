@@ -34,5 +34,6 @@
 
 void link_usb_start(const ems_config_t *cfg);
 void link_wifi_start(const ems_config_t *cfg);
+void link_ble_start(const ems_config_t *cfg);
 
 #endif

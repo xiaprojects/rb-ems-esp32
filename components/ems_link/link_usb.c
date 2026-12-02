@@ -99,12 +99,8 @@ static void link_usb_task(void *arg) {
         char kind = ems_usb_sched_next_kind(&s_sched);
         size_t n = (kind == 's') ? ems_store_snapshot(EMS_CONS_USB, s_items, EMS_MAX_CH)
                                  : ems_store_take_dirty(EMS_CONS_USB, s_items, EMS_MAX_CH);
-        ems_hb_info_t hb = {.node = (uint8_t)s_cfg->node_id,
-                            .fw = EMS_FW_VERSION "+" EMS_FW_BUILD,
-                            .up_s = now / 1000,
-                            .wifi = link_manager_reported(EMS_LINK_WIFI),
-                            .ble = link_manager_reported(EMS_LINK_BLE),
-                            .cfg_err = ems_platform_cfg_err()};
+        ems_hb_info_t hb;
+        link_manager_fill_hb(&hb, now);
         uint32_t drops = s_sched.tx_drop;
         ems_usb_sched_tick(&s_sched, now, s_items, n, &hb);
         if (s_sched.tx_drop != drops && ems_log_ratelimit(&last_diag, 10000)) {

@@ -29,14 +29,17 @@
 */
 #include "ems_link.h"
 #include "ems_linkpolicy.h"
+#include "ems_platform.h"
 #include "link_internal.h"
 
 static volatile bool s_healthy[3];
 static volatile bool s_reported[3];
 static ems_link_mode_t s_mode;
+static const ems_config_t *s_cfg;
 
 void link_manager_init(const ems_config_t *cfg) {
     s_mode = cfg->link_mode;
+    s_cfg = cfg;
 }
 
 void link_manager_set_health(ems_link_t link, bool healthy) {
@@ -68,8 +71,19 @@ bool link_manager_should_send(ems_link_t link) {
     return ems_link_should_send(s_mode, link, h);
 }
 
+void link_manager_fill_hb(ems_hb_info_t *hb, uint32_t now_ms) {
+    hb->node = (uint8_t)s_cfg->node_id;
+    hb->fw = EMS_FW_VERSION "+" EMS_FW_BUILD;
+    hb->up_s = now_ms / 1000;
+    hb->wifi = s_reported[EMS_LINK_WIFI];
+    hb->ble = s_reported[EMS_LINK_BLE];
+    hb->cfg_err = ems_platform_cfg_err();
+    hb->drop = 0;
+}
+
 void ems_link_start(const ems_config_t *cfg) {
     link_manager_init(cfg);
     link_usb_start(cfg);
     link_wifi_start(cfg);
+    link_ble_start(cfg);
 }

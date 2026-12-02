@@ -79,6 +79,17 @@ int ems_proto_http_payload(char *buf, size_t n, const ems_proto_item_t *items, s
 int ems_proto_alert_raise(char *buf, size_t n, const char *title);
 int ems_proto_alert_end(char *buf, size_t n, int id);
 
+/* BLE value frame: [ch][node][status][seq][type = 1][float32 big-endian], 9 bytes. A FAULT (or
+ * non-finite) value is sent with status 1 and the canonical NaN 0x7FC00000. */
+#define EMS_BLE_FRAME_LEN 9
+void ems_proto_ble_frame(uint8_t out[9], uint8_t ch, uint8_t node, ems_status_t st, uint8_t seq,
+                         float v);
+
+/* Packs min(count, (mtu - 3) / 9) frames from items into out (out_n bytes). Returns the bytes
+ * written and sets *consumed to the number of items packed. */
+size_t ems_proto_ble_pack(const ems_proto_item_t *items, size_t count, uint8_t node, uint16_t mtu,
+                          uint8_t *out, size_t out_n, size_t *consumed);
+
 #ifdef __cplusplus
 }
 #endif
